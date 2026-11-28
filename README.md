@@ -1,160 +1,68 @@
-# Rush Hour — Java parancssoros játék
+# Rush Hour
 
-Kétszemélyes Rush Hour játék, amelyben egy emberi játékos és egy véletlenszerű
-lépéseket választó gépi ellenfél játszik. A cél a saját céljármű kijuttatása a
-tábláról a hozzá rendelt kijáraton keresztül. A program felülete angol nyelvű.
-
-## Követelmények
-
-- JDK 21
-- Apache Maven vagy az IntelliJ IDEA beépített Maven-támogatása
-- Internetkapcsolat a függőségek első letöltéséhez
+Kétjátékos, parancssoros kirakójáték. Az ember az **A**, a számítógép a **B**
+céljárművel nyerhet. A program felülete angol nyelvű.
 
 ## Fordítás és indítás
 
-A projekt gyökérkönyvtárában, a `pom.xml` mellett:
+A projekthez **JDK 21** és **Apache Maven** szükséges. A Maven a
+függőségeket az első futtatáskor tölti le.
+
+A repository gyökérkönyvtárából, ahol a `pom.xml` és a `List of level`
+mappa található:
 
 ```sh
+java -version
+mvn -version
 mvn clean install
 java -jar target/Rushhour-1.0-SNAPSHOT-jar-with-dependencies.jar
 ```
 
-IntelliJ IDEA használata esetén a projekt Maven-projektként importálható.
-A projekt SDK-ját Java 21-re kell állítani, majd az
-`src/main/java/org/example/Main.java` osztály `main()` metódusa indítható.
-A parancsokat a Run ablakban lehet megadni.
+A csomagolt JAR tartalmazza a függőségeket. A pályafájlok a JAR-on kívül
+maradnak. A program a **munkakönyvtárból** keresi a `List of level`
+mappát, ezért a fenti indítási parancsot a projekt gyökeréből kell kiadni.
+Ha a JAR-t másik gépre másolod, vidd magaddal a `List of level` mappát is,
+és olyan munkakönyvtárból indítsd a JAR-t, amelyben ez a mappa megtalálható.
+Figyelj a mappanév kis- és nagybetűire.
 
 ## Játékszabályok
 
-- Az emberi játékos céljárműve **A**, a gépi játékosé **B**.
-- Az emberi játékos kezd. Minden érvényes lépése után a gép egy lépést hajt végre.
-- A soron lévő játékos bármelyik járművet mozgathatja, az ellenfél céljárművét is.
-- A járművek kizárólag a rögzített irányuk mentén csúsztathatók; nem forgathatók.
-- Egy lépésben több mező is megtehető, ha a teljes út szabad.
-- A járművek nem fedhetik át és nem ugorhatják át egymást.
-- A semleges járművek nem hagyhatják el a táblát.
-- A céljármű csak a saját kijáratán keresztül, a megfelelő sorban vagy oszlopban és irányban
-  hagyhatja el a táblát.
-- A jelenlegi megvalósításban a kijutást egyetlen lépésnek kell végrehajtania:
-  a teljes céljárműnek el kell hagynia a táblát. A részleges kilógás nem megengedett.
-- A kijutó céljármű tulajdonosa nyer, függetlenül attól, ki mozgatta a járművet.
-  A játék a győztes lépés után azonnal véget ér.
-- A hibás parancs, az érvénytelen lépés, valamint a `show` és a `help` parancs
-  nem adja át a lépés jogát a gépnek.
-- Ha egyik járműnek sincs érvényes lépése, a játék döntetlennel zárul.
+- Új játékban az ember kezd. Érvényes lépés után a másik játékos következik.
+  A számítógép véletlenszerűen választ a mozgatható járművek, majd az adott
+  jármű érvényes lépései közül. Mindkét játékos bármelyik járművet mozgathatja.
+- A járművek csak a saját tengelyük mentén csúszhatnak. Nem fordulhatnak el
+  és nem haladhatnak át egymáson. A közönséges járművek a táblán maradnak.
+  Minden jármű legalább két mező hosszú.
+- A vízszintes céljármű kijárata `LEFT` vagy `RIGHT`, a függőlegesé
+  `TOP` vagy `BOTTOM`. A két céljármű iránya egymástól független.
+- A céljárműnek egyetlen lépéssel, teljesen ki kell jutnia a saját
+  kijáratán. Részleges kilépés érvénytelen. A kijutó jármű tulajdonosa nyer,
+  függetlenül attól, ki mozgatta. Ha nincs érvényes lépés, a játék döntetlen.
 
-## Alapértelmezett pálya
-
-```text
-. . . . C .
-. . . . C .
-. A A . C .
-. D . . . .
-. D B B . .
-. D . . . .
-```
-
-A `.` üres mezőt jelöl. A modellben a sorok és az oszlopok indexelése **0-tól** indul.
-
-| Jármű | Szerep | Irány | Hossz | Kezdőpozíció (sor, oszlop) |
-| --- | --- | --- | --- | --- |
-| A | Emberi céljármű | Vízszintes | 2 | (2, 1) |
-| B | Gépi céljármű | Vízszintes | 2 | (4, 2) |
-| C | Semleges akadály | Függőleges | 3 | (0, 4) |
-| D | Semleges akadály | Függőleges | 3 | (3, 1) |
-
-A kijárata a 2. indexű sor jobb szélén, B kijárata a 4. indexű sor bal szélén van.
-Kezdetben C akadályozza A, D pedig B kijutását.
-A pálya beállításait a `Main.createBoard()` metódus tartalmazza.
-A `Board` tetszőleges pozitív sorszámú és oszlopszámú táblát kezel;
-az alapértelmezett pálya mérete 6 × 6.
-
-## Parancsok
+## Konzolparancsok
 
 | Parancs | Művelet |
 | --- | --- |
-| `show` | Az aktuális tábla és a kijáratok megjelenítése |
-| `help` | A parancsok ismertetése |
-| `move A 1` | A mozgatása egy mezővel jobbra |
-| `move B -1` | B mozgatása egy mezővel balra |
-| `move C 3` | C mozgatása három mezővel lefelé |
-| `move D -1` | D mozgatása egy mezővel felfelé, ha az út szabad |
-| `quit` | Kilépés a programból |
+| `move A 2` | Az A jármű elmozdítása két mezővel a saját tengelye mentén |
+| `show` | A tábla és a kijáratok kiírása |
+| `save proba_1` | A tábla és az aktuális kör mentése a `saves/proba_1.txt` fájlba |
+| `highscore` | Az eredménytábla megjelenítése |
+| `help` | A parancsok megjelenítése |
+| `quit` | Kilépés |
 
-Általános alak: `move <járműazonosító> <lépésszám>`.
-A pozitív lépésszám jobbra vagy lefelé, a negatív balra vagy felfelé mozgat.
-A nulla lépésszám érvénytelen. A parancsnevek nem különböztetik meg a kis- és
-nagybetűket, a járműazonosítók viszont igen (`A` és `a` különböző).
-A példák a parancsok alakját szemléltetik; végrehajthatóságuk a tábla állapotától függ.
+A pozitív lépés jobbra vagy lefelé, a negatív balra vagy felfelé mutat.
+A nulla érvénytelen. A járműazonosító kis- és nagybetűi különböznek.
+Az érvénytelen lépések és a táblát nem módosító parancsok nem adják át a kört.
 
-## Gépi ellenfél
+A név megadása után az 1–9. pálya választható. Korábbi játék betöltéséhez
+válaszd a `0`-t, majd add meg a mentés nevét `.txt` nélkül. A mentés neve
+betűket (A–Z, a–z), számokat, kötőjelet és aláhúzást tartalmazhat.
+Betöltéskor a mentett kör folytatódik.
 
-A `ComputerPlayer` véletlenszerűen választ lépést:
+## Pálya- és mentésformátum
 
-1. Összegyűjti azokat a járműveket, amelyeknek van legalább egy érvényes lépése.
-2. Véletlenszerűen kiválaszt egy járművet ebből a listából.
-3. Véletlenszerűen kiválasztja a jármű egyik érvényes lépését.
-
-A választás a `java.util.Random` segítségével történik. Az algoritmus nem végez
-stratégiai keresést és nem részesíti előnyben a győztes lépéseket, ezért akár az
-emberi céljármű kijutását is elősegítheti. A lehetséges lépések vizsgálata a
-`Board.canMoveVehicle()` metódussal történik, a tábla állapotának módosítása nélkül.
-
-## A program felépítése
-
-| Osztály | Feladat |
-| --- | --- |
-| `Main` | Az alapértelmezett pálya létrehozása és a `Game.start()` meghívása |
-| `Game` | Parancsfeldolgozás, a körök vezérlése és az eredmény közlése |
-| `Board` | Járművek kezelése, lépésellenőrzés, mozgatás és győzelem felismerése |
-| `Vehicle` | Azonosító, hossz, irány, pozíció és céljárműjelző tárolása |
-| `Position` | Megváltoztathatatlan koordinátaérték `equals`, `hashCode` és `toString` metódussal |
-| `Orientation` | A vízszintes és függőleges irány felsorolása |
-| `Exit` | A kijárathoz rendelt céljármű, koordináta és irány tárolása |
-| `Move` | Egy jármű és a hozzá tartozó lépésszám tárolása |
-| `ComputerPlayer` | Véletlenszerű érvényes gépi lépés kiválasztása |
-| `BoardPrinter` | A tábla és a kijáratok konzolos megjelenítése |
-
-A `Game` feldolgozza a parancsot, a `Board` ellenőrzi és végrehajtja a lépést,
-a `BoardPrinter` pedig megjeleníti az új állapotot. Érvényes emberi lépés után,
-ha még nincs győztes, a `ComputerPlayer` választ lépést a gép számára.
-A játékmenet vezérlése nem a `main()` metódusban történik.
-
-## Tesztelés és kódellenőrzés
-
-```sh
-mvn test
-mvn clean verify
-mvn checkstyle:check
-```
-
-- `test`: a JUnit 5 tesztek futtatása.
-- `verify`: tesztelés, JAR-csomagolás és a JaCoCo-jelentés előállítása.
-- `checkstyle:check`: a kódformázási és stílusszabályok külön ellenőrzése.
-
-A JaCoCo lefedettségi jelentése a `target/site/jacoco/index.html` fájlban érhető el,
-amely böngészővel nyitható meg.
-
-A tesztek ellenőrzik a modell érvényességi feltételeit, a mozgatást, az ütközéseket,
-a kijáratokat, a győzelmet, a parancsfeldolgozást, a gépi lépésválasztást és a
-körök váltását. A parancsfeldolgozás tesztjei előre megadott szöveges bemenetet
-adnak át egy `Scanner` objektumnak, majd ellenőrzik a tábla állapotát.
-A konzolra írt üzenetek szövegét nem hasonlítják össze automatikusan.
-A gépi játékos tesztjei rögzített véletlenmagot vagy előre meghatározott lépést
-választó tesztobjektumot használnak a megismételhetőség érdekében.
-
-A Maven-konfiguráció JaCoCo-jelentést készít, de jelenleg nem kényszeríti ki
-a 80%-os lefedettségi küszöböt. A Checkstyle-ellenőrzés külön paranccsal futtatható,
-nincs automatikusan a build életciklusához kötve.
-
-## Saját pályák és kijáratok
-
-A játék a `List of level` mappában lévő 1–9. pályából enged választani.
-A 7. pályán A vízszintes, B függőleges, a 8. pályán A függőleges, B
-vízszintes, a 9. pályán pedig mindkét céljármű függőleges.
-
-A pályafájl tartalmazza a tábla méretét, a kezdő játékost, a járműveket
-és a kijáratokat. Például a 9. pálya formátuma:
+A program ugyanazt a szöveges formátumot használja a pályákhoz és a
+mentésekhez. Példa a 9. pályából:
 
 ```text
 BOARD 6 8
@@ -167,10 +75,47 @@ EXIT A 2 TOP
 EXIT B 5 BOTTOM
 ```
 
-A `BOARD` sorban a sorok és az oszlopok száma szerepel. A `VEHICLE` sorban
-sorrendben az azonosító, a hossz, a tájolás (`H` vagy `V`), a kezdősor, a
-kezdőoszlop és a céljárműjelző szerepel. Az indexek 0-tól indulnak.
-A `LEFT` és `RIGHT` kijárat koordinátája a sor, a `TOP` és `BOTTOM`
-kijáraté az oszlop. Mindkét céljármű a saját tájolásának megfelelő
-kijáratot használja. A `save <név>` parancs ugyanezt a formátumot használja,
-és a kezdőmenüben a 0 választásával lehet mentést betölteni.
+- `BOARD`: sorok és oszlopok száma, ebben a sorrendben.
+- `TURN`: a soron következő játékos, `HUMAN` vagy `COMPUTER`.
+- `VEHICLE`: azonosító, hossz, tájolás (`H` vagy `V`), kezdősor,
+  kezdőoszlop, majd céljárműjelző (`true` vagy `false`).
+- `EXIT`: a céljármű azonosítója, koordináta és irány. `LEFT` és `RIGHT`
+  esetén a koordináta sor, `TOP` és `BOTTOM` esetén oszlop.
+  A sor- és oszlopindexek 0-tól indulnak.
+
+Az 1–6. pálya két vízszintes céljárművet használ. A 7. pályán A vízszintes
+és B függőleges, a 8. pályán A függőleges és B vízszintes, a 9. pályán
+mindkettő függőleges.
+
+## Eredmények és naplózás
+
+A játék a munkakönyvtárban lévő `rushhour.db` SQLite-adatbázisban tárolja
+az emberi győzelmek számát játékosonként. Az eredménytábla a győzelmek száma
+szerint csökkenő sorrendben jelenik meg. Azonos eredménynél a név dönt.
+A Logback naplófájlja a `logs/rushhour.log` ugyanebben a munkakönyvtárban.
+
+## Tesztelés
+
+```sh
+mvn test
+mvn clean verify
+mvn checkstyle:check
+```
+
+A `test` futtatja a JUnit teszteket. A `verify` a tesztek után
+elkészíti a JAR-t és a JaCoCo-jelentést, amely a
+`target/site/jacoco/index.html` fájlban nyitható meg.
+A Checkstyle külön parancs, és a forráskód stílusát ellenőrzi.
+A fájl- és adatbázistesztek ideiglenes állományokat vagy tesztobjektumokat
+használnak.
+
+## Csomagszerkezet
+
+| Csomag | Feladat |
+| --- | --- |
+| `org.example` | Belépési pont, névbekérés és a játék indítása |
+| `org.example.model` | Tábla, járművek, kijáratok, lépések és a kör állapota |
+| `org.example.engine` | Pályák és mentések olvasása, mentések írása |
+| `org.example.service` | Pályaválasztás, játékvezérlés és számítógépes lépésválasztás |
+| `org.example.ui` | A tábla konzolos megjelenítése |
+| `org.example.database` | SQLite és az eredménytábla |

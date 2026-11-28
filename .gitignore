@@ -45,3 +45,10 @@ build/
 # Runtime logs
 *.log
 /logs/
+
+# Runtime saves and SQLite sidecar files
+/target/
+/saves/
+/rushhour.db-journal
+/rushhour.db-wal
+/rushhour.db-shm

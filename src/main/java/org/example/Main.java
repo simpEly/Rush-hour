@@ -1,32 +1,51 @@
 package org.example;
 
+import java.util.Scanner;
 import org.example.database.PlayerRepository;
 import org.example.model.SavedGame;
 import org.example.service.Game;
 import org.example.service.LevelSelector;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.Scanner;
-
+/** Starts the console application and coordinates initial player and level selection. */
 public class Main {
-    public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
+  private static final Logger logger = LoggerFactory.getLogger(Main.class);
 
-        PlayerRepository repository = new PlayerRepository();
-        repository.createTable();
+  /** Runs one game session using standard input. */
+  public static void main(String[] args) {
+    logger.info("Application starting");
+    try {
+      Scanner scanner = new Scanner(System.in);
 
-        System.out.print("Enter your name: ");
-        String playerName = scanner.nextLine().trim();
+      PlayerRepository repository = new PlayerRepository();
+      repository.createTable();
 
-        while (playerName.isEmpty()) {
-            System.out.print("Name cannot be empty. Enter your name: ");
-            playerName = scanner.nextLine().trim();
+      System.out.print("Enter your name: ");
+      String playerName = "";
+      while (scanner.hasNextLine()) {
+        playerName = scanner.nextLine().trim();
+        if (!playerName.isEmpty()) {
+          break;
         }
+        System.out.print("Name cannot be empty. Enter your name: ");
+      }
+      if (playerName.isEmpty()) {
+        logger.info("Input ended before a player name was entered");
+        return;
+      }
 
-        repository.showHighScores();
+      repository.showHighScores();
 
-        SavedGame savedgame = LevelSelector.selectGame(scanner);
+      SavedGame savedGame = LevelSelector.selectGame(scanner);
+      if (savedGame == null) {
+        return;
+      }
 
-        Game game = new Game(savedgame, scanner, playerName, repository);
-        game.start();
+      Game game = new Game(savedGame, scanner, playerName, repository);
+      game.start();
+    } finally {
+      logger.info("Application shutting down");
     }
+  }
 }

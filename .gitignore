@@ -41,3 +41,14 @@ build/
 /rushhour.db
 /.idea/dataSources.xml
 /.idea/data_source_mapping.xml
+
+# Runtime logs
+*.log
+/logs/
+
+# Runtime saves and SQLite sidecar files
+/target/
+/saves/
+/rushhour.db-journal
+/rushhour.db-wal
+/rushhour.db-shm

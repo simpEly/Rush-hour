@@ -12,6 +12,7 @@ import org.example.model.Vehicle;
 import org.example.ui.BoardPrinter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.util.Locale;
 
 /** Runs a game session and alternates human and computer turns. */
 public class Game {
@@ -47,6 +48,7 @@ public class Game {
   }
 
   /** Runs the turn loop until a win, draw, quit command, or end of input. */
+  /** Runs the turn loop until a win, draw, quit command, or end of input. */
   public void start() {
     logger.info("Game started");
     System.out.println("Rush Hour - human vs computer");
@@ -68,49 +70,67 @@ public class Game {
         turn = Turn.HUMAN;
         continue;
       }
+
       System.out.print("Your turn > ");
+
       if (!input.hasNextLine()) {
         logger.info("Input ended during gameplay");
         break;
       }
+
       String line = input.nextLine().trim();
+
       if (line.isEmpty()) {
         continue;
       }
+
       String[] parts = line.split("\\s+");
-      String command = parts[0];
-      if (command.equalsIgnoreCase("quit") && parts.length == 1) {
+      String command = parts[0].toLowerCase(Locale.ROOT);
+
+      // Keep quit outside switch to exit the game loop.
+      if (command.equals("quit") && parts.length == 1) {
         break;
       }
-      if (command.equalsIgnoreCase("show")) {
-        if (parts.length == 1) {
-          printer.print(board);
-        } else {
-          System.out.println("Usage: show");
+
+      switch (command) {
+        case "show" -> {
+          if (parts.length == 1) {
+            printer.print(board);
+          } else {
+            System.out.println("Usage: show");
+          }
         }
-      } else if (command.equalsIgnoreCase("help")) {
-        showHelp();
-      } else if (command.equalsIgnoreCase("save")) {
-        if (parts.length == 2) {
-          handleSave(parts[1]);
-        } else {
-          System.out.println("Usage: save <username>");
+
+        case "help" -> showHelp();
+
+        case "save" -> {
+          if (parts.length == 2) {
+            handleSave(parts[1]);
+          } else {
+            System.out.println("Usage: save <username>");
+          }
         }
-      } else if (command.equalsIgnoreCase("highscore")) {
-        if (parts.length == 1) {
-          repository.showHighScores();
-        } else {
-          System.out.println("Usage: highscore");
+
+        case "highscore" -> {
+          if (parts.length == 1) {
+            repository.showHighScores();
+          } else {
+            System.out.println("Usage: highscore");
+          }
         }
-      } else if (command.equalsIgnoreCase("move")) {
-        boolean moved = handleMove(parts);
-        if (moved && board.getWinner() == null) {
-          turn = Turn.COMPUTER;
+
+        case "move" -> {
+          boolean moved = handleMove(parts);
+
+          if (moved && board.getWinner() == null) {
+            turn = Turn.COMPUTER;
+          }
         }
-      } else {
-        System.out.println("Unknown command. Type help.");
+
+        default -> System.out.println("Unknown command. Type help.");
       }
     }
+
     if (board.getWinner() != null) {
       String winnerId = board.getWinner().getId();
 
@@ -124,6 +144,7 @@ public class Game {
       } else if (winnerId.equals(computerHeroId)) {
         logger.info("Computer won with hero {}", winnerId);
         System.out.println("Computer wins! Hero " + winnerId + " escaped.");
+
       } else {
         logger.info("Hero {} won", winnerId);
         System.out.println("Hero " + winnerId + " wins!");
